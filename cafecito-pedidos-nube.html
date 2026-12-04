@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un Cafecito con Jesús – Pedidos</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fdf6e9;
+    --card:#fffaf0;
+    --brown:#4a2511;
+    --brown-soft:#7a4a2a;
+    --gold:#c8902e;
+    --gold-soft:#f3e2bd;
+    --green:#5b8a3c;
+    --green-soft:#e4efd8;
+    --red:#b3402a;
+    --line:#e6d5b5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--cream);
+    color:var(--brown);
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  input{font:inherit;color:inherit}
+
+  /* ---------- Encabezado ---------- */
+  header{
+    background:var(--brown);
+    color:var(--cream);
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    position:sticky;
+    top:0;
+    z-index:10;
+    box-shadow:0 2px 8px rgba(0,0,0,.25);
+  }
+  header img{height:46px;width:46px;border-radius:50%;object-fit:cover;background:var(--cream)}
+  .brand{flex:1;min-width:0}
+  .brand h1{
+    font-family:"Dancing Script",cursive;
+    font-size:1.8rem;
+    line-height:1.1;
+    color:var(--gold-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .brand p{font-size:.78rem;opacity:.8;display:flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#9a8a7a;display:inline-block}
+  .dot.on{background:#7ed957}
+  .dot.off{background:#e5533d}
+  .icon-btn{
+    background:rgba(255,255,255,.12);
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:1.1rem;
+    line-height:1;
+  }
+  .icon-btn:active{background:rgba(255,255,255,.25)}
+
+  /* ---------- Resumen ---------- */
+  .summary{
+    max-width:980px;
+    margin:16px auto 0;
+    padding:0 16px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .stat{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:10px 12px;
+    text-align:center;
+  }
+  .stat span{display:block;font-size:.72rem;color:var(--brown-soft);text-transform:uppercase;letter-spacing:.04em}
+  .stat strong{display:block;font-size:1.15rem;margin-top:2px}
+
+  /* ---------- Mesas ---------- */
+  main{max-width:980px;margin:0 auto;padding:16px}
+  .section-title{font-size:1rem;font-weight:700;margin:6px 2px 12px}
+  #grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:12px;
+  }
+  .table{
+    position:relative;
+    background:var(--card);
+    border:2px solid var(--green);
+    border-radius:18px;
+    padding:16px 12px;
+    min-height:112px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    text-align:center;
+    transition:transform .08s ease;
+  }
+  .table:active{transform:scale(.97)}
+  .table .tn{font-size:1.15rem;font-weight:700}
+  .table .st{font-size:.85rem;color:var(--green);font-weight:600}
+  .table .tt{font-size:1rem;font-weight:700}
+  .table.busy{background:var(--gold-soft);border-color:var(--gold)}
+  .table.busy .st{color:var(--brown-soft)}
+  .badge{
+    margin-top:4px;
+    background:var(--red);
+    color:#fff;
+    font-size:.72rem;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:999px;
+  }
+  .loading{grid-column:1 / -1;text-align:center;padding:30px 10px;color:var(--brown-soft)}
+
+  /* ---------- Ventanas ---------- */
+  .modal{
+    position:fixed;
+    inset:0;
+    background:rgba(40,20,8,.55);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:50;
+  }
+  .modal.hidden{display:none}
+  .modal.center{align-items:center;padding:16px}
+  .modal.top{z-index:80;background:rgba(40,20,8,.8)}
+  .sheet{
+    background:var(--cream);
+    width:100%;
+    max-width:620px;
+    max-height:94vh;
+    overflow-y:auto;
+    border-radius:22px 22px 0 0;
+    padding:18px 16px 24px;
+  }
+  .center .sheet{border-radius:22px}
+  @media (min-width:700px){
+    .modal{align-items:center}
+    .sheet{border-radius:22px;max-height:90vh}
+  }
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .sheet-head h2{font-family:"Dancing Script",cursive;font-size:2rem}
+  .close{font-size:1.3rem;padding:8px 12px;border-radius:10px;background:var(--gold-soft)}
+  h3{font-size:.95rem;margin:18px 0 8px}
+  .msg{line-height:1.5;margin-bottom:12px}
+  .msg code{background:var(--gold-soft);padding:1px 6px;border-radius:6px;font-size:.9em}
+
+  .empty{
+    text-align:center;
+    color:var(--brown-soft);
+    padding:18px 8px;
+    border:2px dashed var(--line);
+    border-radius:14px;
+    font-size:.92rem;
+  }
+
+  /* ---------- Pedido de la mesa ---------- */
+  .item{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:10px 12px;
+    margin-bottom:8px;
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:6px 10px;
+    align-items:center;
+  }
+  .item.served{background:var(--green-soft);border-color:#c3d9ae}
+  .item.served .iname{text-decoration:line-through;opacity:.7}
+  .iname{font-weight:700}
+  .inote{font-size:.8rem;color:var(--brown-soft);font-style:italic}
+  .iprice{font-size:.8rem;color:var(--brown-soft)}
+  .isub{font-weight:700;text-align:right}
+  .controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1 / -1}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty button{
+    width:34px;height:34px;border-radius:10px;
+    background:var(--gold-soft);font-weight:700;font-size:1.1rem;
+  }
+  .qty span{min-width:22px;text-align:center;font-weight:700}
+  .pill{
+    padding:7px 12px;border-radius:999px;font-size:.82rem;font-weight:600;
+    background:var(--gold-soft);
+  }
+  .pill.ok{background:var(--green);color:#fff}
+  .pill.del{background:#f6d9d2;color:var(--red);margin-left:auto}
+
+  .total-row{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--brown);color:var(--cream);
+    border-radius:14px;padding:12px 16px;margin-top:12px;font-size:1.1rem;
+  }
+  .total-row strong{font-size:1.4rem}
+
+  .menu-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px}
+  .menu-btns button{
+    background:var(--card);
+    border:1.5px solid var(--gold);
+    border-radius:12px;
+    padding:10px 8px;
+    text-align:center;
+    font-weight:600;
+    font-size:.9rem;
+  }
+  .menu-btns button small{display:block;font-weight:400;color:var(--brown-soft);margin-top:2px}
+  .menu-btns button:active{background:var(--gold-soft)}
+
+  form.custom{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  form.custom .full{grid-column:1 / -1}
+  input[type=text],input[type=number],input[type=password]{
+    width:100%;
+    padding:11px 12px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    background:#fff;
+  }
+  input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .primary,.ghost,.add-btn{
+    padding:13px 14px;border-radius:12px;font-weight:700;
+  }
+  .primary{background:var(--green);color:#fff}
+  .ghost{background:#f6d9d2;color:var(--red)}
+  .add-btn{background:var(--brown);color:var(--cream)}
+  .primary:disabled,.ghost:disabled{opacity:.4}
+  .error{color:var(--red);font-size:.85rem;margin-top:8px;min-height:1.2em}
+
+  /* ---------- Ajustes ---------- */
+  .tables-setting{display:flex;align-items:center;gap:10px}
+  .tables-setting button{width:44px;height:44px;border-radius:12px;background:var(--gold-soft);font-size:1.4rem;font-weight:700}
+  .tables-setting strong{font-size:1.5rem;min-width:40px;text-align:center}
+  .menu-row{display:grid;grid-template-columns:1fr 110px 40px;gap:6px;margin-bottom:6px}
+  .menu-row button{background:#f6d9d2;color:var(--red);border-radius:10px;font-weight:700}
+  .hint{font-size:.8rem;color:var(--brown-soft);margin-top:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <!-- Si pones el logo como "logo.png" en la misma carpeta que este archivo, aparece aquí -->
+  <img src="logo.png" alt="" onerror="this.style.display='none'">
+  <div class="brand">
+    <h1>Un Cafecito con Jesús</h1>
+    <p><span class="dot" id="connDot"></span><span id="connText">Conectando…</span></p>
+  </div>
+  <button class="icon-btn" id="openSettings" aria-label="Ajustes">⚙️</button>
+</header>
+
+<section class="summary">
+  <div class="stat"><span>Mesas ocupadas</span><strong id="statBusy">–</strong></div>
+  <div class="stat"><span>Ventas de hoy</span><strong id="statSales">$0</strong></div>
+  <div class="stat"><span>Cuentas cobradas</span><strong id="statCount">0</strong></div>
+</section>
+
+<main>
+  <p class="section-title">Toca una mesa para ver o anotar su pedido</p>
+  <div id="grid"><div class="loading">Cargando mesas…</div></div>
+</main>
+
+<!-- Ventana de una mesa -->
+<div class="modal hidden" id="tableModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="mTitle">Mesa 1</h2>
+      <button class="close" id="mClose" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="mItems"></div>
+    <div class="total-row"><span>Total</span><strong id="mTotal">$0</strong></div>
+
+    <h3>Agregar del menú</h3>
+    <div class="menu-btns" id="mMenu"></div>
+
+    <h3>Agregar otro producto</h3>
+    <form class="custom" id="customForm">
+      <input class="full" type="text" id="cName" placeholder="Producto (ej: Tinto sin azúcar)" required maxlength="60">
+      <input type="number" id="cPrice" placeholder="Precio" min="0" step="100" inputmode="numeric">
+      <input type="number" id="cQty" placeholder="Cantidad" min="1" value="1" inputmode="numeric">
+      <input class="full" type="text" id="cNote" placeholder="Nota (opcional)" maxlength="80">
+      <button class="add-btn full" type="submit">+ Agregar al pedido</button>
+    </form>
+
+    <div class="actions">
+      <button class="primary" id="btnPay">Cobrar y liberar</button>
+      <button class="ghost" id="btnClear">Vaciar mesa</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ventana de ajustes -->
+<div class="modal hidden" id="settingsModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>Ajustes</h2>
+      <button class="close" id="sClose" aria-label="Cerrar">✕</button>
+    </div>
+
+    <h3>Número de mesas</h3>
+    <div class="tables-setting">
+      <button id="tMinus" aria-label="Quitar mesa">−</button>
+      <strong id="tCount">10</strong>
+      <button id="tPlus" aria-label="Agregar mesa">+</button>
+    </div>
+    <p class="hint">No puedes quitar una mesa que tenga pedidos sin cobrar.</p>
+
+    <h3>Menú (productos y precios)</h3>
+    <div id="menuEditor"></div>
+    <button class="add-btn" id="addMenuRow" style="margin-top:6px;width:100%">+ Nuevo producto</button>
+    <p class="hint">Los precios que aparecen al inicio son de ejemplo: cámbialos por los reales. Los cambios se ven en todos los dispositivos.</p>
+
+    <h3>Este dispositivo</h3>
+    <button class="ghost" id="btnLogout" style="width:100%">Salir (olvidar la clave en este dispositivo)</button>
+  </div>
+</div>
+
+<!-- Ventana de clave de acceso -->
+<div class="modal hidden center top" id="loginModal">
+  <div class="sheet">
+    <div class="sheet-head"><h2>Clave de acceso</h2></div>
+    <p class="msg">Escribe la clave del negocio. Tiene que ser <strong>la misma en todos los dispositivos</strong> para que vean los mismos pedidos.</p>
+    <form id="loginForm">
+      <input type="password" id="loginKey" placeholder="Clave (mínimo 6 letras o números)" autocomplete="off" maxlength="40">
+      <p class="error" id="loginError"></p>
+      <button class="primary" type="submit" style="width:100%;margin-top:6px">Entrar</button>
+    </form>
+    <p class="hint">Solo letras y números, sin espacios ni símbolos. Quien no tenga esta clave no puede ver ni cambiar los pedidos.</p>
+  </div>
+</div>
+
+<!-- Aviso que bloquea la pantalla (falta configurar / error) -->
+<div class="modal hidden center top" id="blockModal">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="blockTitle">Aviso</h2></div>
+    <div class="msg" id="blockMsg"></div>
+  </div>
+</div>
+
+<!-- ===================================================================
+     PASO 1 · PEGA AQUÍ LOS DATOS DE TU PROYECTO DE FIREBASE
+     Reemplaza cada "PEGA_AQUI" por lo que te da Firebase
+     (Configuración del proyecto → Tus apps → Web → firebaseConfig).
+     =================================================================== -->
+<script>
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCL1krr0sPngFAsCCDqIWbT2ZEQfp5sO9M",
+  authDomain: "cafecito-con-jesus.firebaseapp.com",
+  databaseURL: "https://cafecito-con-jesus-default-rtdb.firebaseio.com",
+  projectId: "cafecito-con-jesus",
+  storageBucket: "cafecito-con-jesus.firebasestorage.app",
+  messagingSenderId: "860908885638",
+  appId: "1:860908885638:web:5f3d9fe6661e602d082307"
+};
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Datos ---------- */
+  var KEYSTORE = 'cafecito_clave_v2';
+  var DEFAULT_MENU = [
+    {name:'Tinto', price:2000},
+    {name:'Café con leche', price:3500},
+    {name:'Capuchino', price:5000},
+    {name:'Chocolate', price:4500},
+    {name:'Empanada', price:3000},
+    {name:'Pastel', price:4000},
+    {name:'Jugo natural', price:5000},
+    {name:'Agua', price:2000}
+  ];
+
+  var state = {
+    tables: 10,
+    menu: DEFAULT_MENU.map(function(m){ return {name:m.name, price:m.price}; }),
+    orders: {},                 // { "1": [ {id,name,price,qty,note,served,ts}, ... ] }
+    sales: {total:0, count:0},  // ventas del día actual
+    ready: false                // ya llegaron los datos de la nube
+  };
+  var db = null, root = null;
+  var current = null;           // mesa abierta
+  var settingsOpen = false;
+  var salesRef = null, salesDate = '';
+  var menuTimer = null;
+  var memoryKey = '';           // por si el navegador no deja guardar la clave
+
+  /* ---------- Utilidades ---------- */
+  function $(s){ return document.querySelector(s); }
+  function money(n){ return '$' + Number(n || 0).toLocaleString('es-CO'); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function today(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,'0');
+    var day = String(d.getDate()).padStart(2,'0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function newId(){ return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function itemsOf(n){ return state.orders[n] || []; }
+  function totalOf(n){
+    return itemsOf(n).reduce(function(a,i){ return a + i.qty * i.price; }, 0);
+  }
+  function toList(v){
+    if(!v) return [];
+    var arr = Array.isArray(v) ? v : Object.keys(v).map(function(k){ return v[k]; });
+    return arr.filter(Boolean).map(function(m){
+      return {name:String(m.name || ''), price:Number(m.price) || 0};
+    });
+  }
+
+  function showBlock(title, html){
+    $('#blockTitle').textContent = title;
+    $('#blockMsg').innerHTML = html;
+    $('#blockModal').classList.remove('hidden');
+  }
+
+  function setOnline(on){
+    $('#connDot').className = 'dot ' + (on ? 'on' : 'off');
+    $('#connText').textContent = on ? 'En línea · sincronizado' : 'Sin conexión (se guardará al volver)';
+  }
+
+  /* ---------- Arranque ---------- */
+  function isConfigured(){
+    var c = window.FIREBASE_CONFIG || {};
+    return !!(c.apiKey && c.databaseURL && String(c.apiKey).indexOf('PEGA') !== 0 &&
+              String(c.databaseURL).indexOf('PEGA') !== 0);
+  }
+  function getKey(){
+    try{ return localStorage.getItem(KEYSTORE) || memoryKey; }catch(e){ return memoryKey; }
+  }
+  function setKey(k){
+    memoryKey = k;
+    try{ localStorage.setItem(KEYSTORE, k); }catch(e){}
+  }
+
+  function boot(){
+    if(typeof firebase === 'undefined'){
+      showBlock('No se pudo cargar',
+        '<p>No se pudo cargar Firebase. Revisa que haya internet y recarga la página.</p>');
+      return;
+    }
+    if(!isConfigured()){
+      showBlock('Falta configurar Firebase',
+        '<p>Abre este archivo con el Bloc de notas y reemplaza los <code>PEGA_AQUI</code> ' +
+        'del bloque <code>FIREBASE_CONFIG</code> por los datos de tu proyecto de Firebase.</p>');
+      return;
+    }
+    try{
+      firebase.initializeApp(window.FIREBASE_CONFIG);
+      db = firebase.database();
+    }catch(e){
+      showBlock('Error de conexión', '<p>No se pudo iniciar Firebase: ' + esc(e.message) + '</p>');
+      return;
+    }
+    var k = getKey();
+    if(k) start(k); else $('#loginModal').classList.remove('hidden');
+  }
+
+  function dbError(err){
+    var msg = (err && err.code === 'PERMISSION_DENIED')
+      ? 'La base de datos rechazó el acceso. Revisa que las <strong>reglas</strong> estén publicadas tal como dice la guía.'
+      : 'No se pudo leer la base de datos: ' + esc((err && err.message) || err);
+    showBlock('Problema con la base de datos', '<p>' + msg + '</p>');
+  }
+
+  function start(clave){
+    root = db.ref('cafecito/' + clave);
+    $('#loginModal').classList.add('hidden');
+
+    db.ref('.info/connected').on('value', function(s){ setOnline(!!s.val()); });
+
+    // Configuración: número de mesas y menú
+    root.child('config').on('value', function(s){
+      var v = s.val();
+      if(!v){
+        root.child('config').set({tables: state.tables, menu: DEFAULT_MENU});
+        return;
+      }
+      state.tables = Number(v.tables) || 10;
+      if(!settingsOpen) state.menu = toList(v.menu);
+      state.ready = true;
+      renderAll();
+    }, dbError);
+
+    // Pedidos de todas las mesas
+    root.child('orders').on('value', function(s){
+      var v = s.val() || {};
+      var out = {};
+      Object.keys(v).forEach(function(k){
+        var n = k.replace('mesa', '');
+        var items = v[k] || {};
+        var list = Object.keys(items).map(function(id){
+          var it = items[id];
+          return {
+            id: id,
+            name: String(it.name || ''),
+            price: Number(it.price) || 0,
+            qty: Number(it.qty) || 1,
+            note: it.note ? String(it.note) : '',
+            served: !!it.served,
+            ts: Number(it.ts) || 0
+          };
+        });
+        list.sort(function(a,b){ return a.ts - b.ts; });
+        if(list.length) out[n] = list;
+      });
+      state.orders = out;
+      renderAll();
+    }, dbError);
+
+    attachSales();
+    setInterval(attachSales, 60000); // por si cambia el día con la página abierta
+  }
+
+  function attachSales(){
+    if(!root) return;
+    var d = today();
+    if(d === salesDate) return;
+    if(salesRef) salesRef.off();
+    salesDate = d;
+    state.sales = {total:0, count:0};
+    salesRef = root.child('ventas/' + d);
+    salesRef.on('value', function(s){
+      var v = s.val() || {};
+      state.sales = {total: Number(v.total) || 0, count: Number(v.count) || 0};
+      renderGrid();
+    });
+  }
+
+  /* ---------- Mesas ---------- */
+  function renderAll(){
+    renderGrid();
+    if(current !== null) renderTable();
+    if(settingsOpen) $('#tCount').textContent = state.tables;
+  }
+
+  function renderGrid(){
+    var g = $('#grid');
+    if(!state.ready){ return; }
+    g.innerHTML = '';
+    var busy = 0;
+    for(var n = 1; n <= state.tables; n++){
+      var items = itemsOf(n);
+      var count = items.reduce(function(a,i){ return a + i.qty; }, 0);
+      var pending = items.filter(function(i){ return !i.served; })
+                         .reduce(function(a,i){ return a + i.qty; }, 0);
+      if(items.length) busy++;
+
+      var b = document.createElement('button');
+      b.className = 'table ' + (items.length ? 'busy' : 'free');
+      b.setAttribute('data-n', n);
+      b.innerHTML =
+        '<span class="tn">Mesa ' + n + '</span>' +
+        '<span class="st">' + (items.length ? count + (count === 1 ? ' producto' : ' productos') : 'Libre') + '</span>' +
+        (items.length ? '<span class="tt">' + money(totalOf(n)) + '</span>' : '') +
+        (pending ? '<span class="badge">' + pending + ' por servir</span>' : '');
+      g.appendChild(b);
+    }
+    $('#statBusy').textContent = busy + ' / ' + state.tables;
+    $('#statSales').textContent = money(state.sales.total);
+    $('#statCount').textContent = state.sales.count;
+  }
+
+  /* ---------- Ventana de mesa ---------- */
+  function openTable(n){
+    current = n;
+    $('#mTitle').textContent = 'Mesa ' + n;
+    renderTable();
+    $('#tableModal').classList.remove('hidden');
+  }
+  function closeTable(){
+    current = null;
+    $('#tableModal').classList.add('hidden');
+    renderGrid();
+  }
+
+  function renderTable(){
+    if(current === null) return;
+    var items = itemsOf(current);
+    var box = $('#mItems');
+
+    if(!items.length){
+      box.innerHTML = '<div class="empty">Esta mesa está libre. Agrega el primer producto del menú de abajo.</div>';
+    }else{
+      box.innerHTML = items.map(function(i){
+        return '<div class="item' + (i.served ? ' served' : '') + '">' +
+          '<div>' +
+            '<div class="iname">' + esc(i.name) + '</div>' +
+            (i.note ? '<div class="inote">' + esc(i.note) + '</div>' : '') +
+            '<div class="iprice">' + money(i.price) + ' c/u</div>' +
+          '</div>' +
+          '<div class="isub">' + money(i.qty * i.price) + '</div>' +
+          '<div class="controls">' +
+            '<div class="qty">' +
+              '<button data-act="dec" data-id="' + esc(i.id) + '" aria-label="Menos">−</button>' +
+              '<span>' + i.qty + '</span>' +
+              '<button data-act="inc" data-id="' + esc(i.id) + '" aria-label="Más">+</button>' +
+            '</div>' +
+            '<button class="pill' + (i.served ? ' ok' : '') + '" data-act="serve" data-id="' + esc(i.id) + '">' +
+              (i.served ? '✓ Servido' : 'Marcar servido') + '</button>' +
+            '<button class="pill del" data-act="del" data-id="' + esc(i.id) + '">Quitar</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    $('#mTotal').textContent = money(totalOf(current));
+    $('#btnPay').disabled = !items.length;
+    $('#btnClear').disabled = !items.length;
+
+    $('#mMenu').innerHTML = state.menu.map(function(m, idx){
+      return '<button data-menu="' + idx + '">' + esc(m.name) +
+             '<small>' + money(m.price) + '</small></button>';
+    }).join('');
+  }
+
+  /* ---------- Cambios en la nube ---------- */
+  function itemRef(n, id){ return root.child('orders/mesa' + n + '/' + id); }
+
+  function addItem(name, price, qty, note){
+    if(current === null || !root) return;
+    var n = current;
+    var found = itemsOf(n).find(function(i){
+      return i.name === name && i.price === price && (i.note || '') === (note || '') && !i.served;
+    });
+    if(found){
+      itemRef(n, found.id).transaction(function(cur){
+        if(!cur) return;                     // ya lo quitaron: no hacer nada
+        cur.qty = (Number(cur.qty) || 0) + qty;
+        return cur;
+      });
+    }else{
+      itemRef(n, newId()).set({
+        name: name, price: price, qty: qty, note: note || '', served: false, ts: Date.now()
+      });
+    }
+  }
+
+  $('#mItems').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-act]');
+    if(!btn || current === null || !root) return;
+    var id = btn.getAttribute('data-id');
+    var act = btn.getAttribute('data-act');
+    var ref = itemRef(current, id);
+
+    if(act === 'del'){ ref.remove(); return; }
+    ref.transaction(function(cur){
+      if(!cur) return;
+      if(act === 'inc') cur.qty = (Number(cur.qty) || 1) + 1;
+      if(act === 'dec' && (Number(cur.qty) || 1) > 1) cur.qty = Number(cur.qty) - 1;
+      if(act === 'serve') cur.served = !cur.served;
+      return cur;
+    });
+  });
+
+  $('#mMenu').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-menu]');
+    if(!btn) return;
+    var m = state.menu[Number(btn.getAttribute('data-menu'))];
+    if(m) addItem(m.name, Number(m.price) || 0, 1, '');
+  });
+
+  $('#customForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('#cName').value.trim();
+    if(!name) return;
+    var price = Math.max(0, Number($('#cPrice').value) || 0);
+    var qty = Math.max(1, parseInt($('#cQty').value, 10) || 1);
+    var note = $('#cNote').value.trim();
+    addItem(name, price, qty, note);
+    $('#customForm').reset();
+    $('#cQty').value = 1;
+  });
+
+  /* Cobrar: borra la mesa y suma la venta (una sola vez aunque dos aparatos toquen a la vez) */
+  $('#btnPay').addEventListener('click', function(){
+    if(current === null || !root) return;
+    var n = current;
+    if(!confirm('¿Cobrar ' + money(totalOf(n)) + ' de la Mesa ' + n + ' y dejarla libre?')) return;
+    var total = 0;
+    root.child('orders/mesa' + n).transaction(function(cur){
+      total = 0;
+      if(!cur) return;                       // otro dispositivo ya la cobró
+      Object.keys(cur).forEach(function(id){
+        total += (Number(cur[id].qty) || 0) * (Number(cur[id].price) || 0);
+      });
+      return null;                           // borrar la mesa
+    }, function(err, committed){
+      if(err || !committed || total <= 0) return;
+      root.child('ventas/' + today()).transaction(function(cur){
+        cur = cur || {total:0, count:0};
+        cur.total = (Number(cur.total) || 0) + total;
+        cur.count = (Number(cur.count) || 0) + 1;
+        return cur;
+      });
+    });
+    closeTable();
+  });
+
+  $('#btnClear').addEventListener('click', function(){
+    if(current === null || !root) return;
+    var n = current;
+    if(!confirm('¿Vaciar la Mesa ' + n + ' SIN cobrar? Se borra el pedido.')) return;
+    root.child('orders/mesa' + n).remove();
+    closeTable();
+  });
+
+  $('#grid').addEventListener('click', function(e){
+    var t = e.target.closest('.table');
+    if(t) openTable(Number(t.getAttribute('data-n')));
+  });
+  $('#mClose').addEventListener('click', closeTable);
+
+  /* ---------- Ajustes ---------- */
+  function renderSettings(){
+    $('#tCount').textContent = state.tables;
+    $('#menuEditor').innerHTML = state.menu.map(function(m, idx){
+      return '<div class="menu-row">' +
+        '<input type="text" data-field="name" data-idx="' + idx + '" value="' + esc(m.name) + '" placeholder="Producto" maxlength="60">' +
+        '<input type="number" data-field="price" data-idx="' + idx + '" value="' + Number(m.price || 0) + '" min="0" step="100" inputmode="numeric">' +
+        '<button data-del="' + idx + '" aria-label="Eliminar">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+  function cleanMenu(){
+    return state.menu
+      .filter(function(m){ return String(m.name).trim() !== ''; })
+      .map(function(m){ return {name: String(m.name).trim(), price: Number(m.price) || 0}; });
+  }
+  function saveMenuSoon(){
+    clearTimeout(menuTimer);
+    menuTimer = setTimeout(function(){
+      if(root) root.child('config/menu').set(cleanMenu());
+    }, 500);
+  }
+  function openSettings(){
+    if(!root) return;
+    settingsOpen = true;
+    renderSettings();
+    $('#settingsModal').classList.remove('hidden');
+  }
+  function closeSettings(){
+    clearTimeout(menuTimer);
+    state.menu = cleanMenu();
+    if(root) root.child('config/menu').set(state.menu);
+    settingsOpen = false;
+    $('#settingsModal').classList.add('hidden');
+    renderAll();
+  }
+
+  $('#openSettings').addEventListener('click', openSettings);
+  $('#sClose').addEventListener('click', closeSettings);
+
+  $('#tPlus').addEventListener('click', function(){
+    if(!root || state.tables >= 60) return;
+    state.tables++;
+    root.child('config/tables').set(state.tables);
+    $('#tCount').textContent = state.tables;
+  });
+  $('#tMinus').addEventListener('click', function(){
+    if(!root || state.tables <= 1) return;
+    if(itemsOf(state.tables).length){
+      alert('La Mesa ' + state.tables + ' tiene pedidos sin cobrar. Cóbrala o vacíala antes de quitarla.');
+      return;
+    }
+    state.tables--;
+    root.child('config/tables').set(state.tables);
+    $('#tCount').textContent = state.tables;
+  });
+
+  $('#menuEditor').addEventListener('input', function(e){
+    var f = e.target.getAttribute('data-field');
+    if(!f) return;
+    var m = state.menu[Number(e.target.getAttribute('data-idx'))];
+    if(!m) return;
+    m[f] = (f === 'price') ? Math.max(0, Number(e.target.value) || 0) : e.target.value;
+    saveMenuSoon();
+  });
+  $('#menuEditor').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-del]');
+    if(!b) return;
+    state.menu.splice(Number(b.getAttribute('data-del')), 1);
+    renderSettings();
+    saveMenuSoon();
+  });
+  $('#addMenuRow').addEventListener('click', function(){
+    state.menu.push({name:'', price:0});
+    renderSettings();
+    var inputs = document.querySelectorAll('#menuEditor input[data-field="name"]');
+    if(inputs.length) inputs[inputs.length - 1].focus();
+  });
+
+  $('#btnLogout').addEventListener('click', function(){
+    if(!confirm('¿Salir en este dispositivo? Tendrás que escribir la clave otra vez. Los pedidos no se borran.')) return;
+    memoryKey = '';
+    try{ localStorage.removeItem(KEYSTORE); }catch(e){}
+    location.reload();
+  });
+
+  /* ---------- Clave de acceso ---------- */
+  $('#loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var k = $('#loginKey').value.trim().toLowerCase();
+    if(!/^[a-z0-9]{6,40}$/.test(k)){
+      $('#loginError').textContent = 'Usa mínimo 6 letras o números, sin espacios ni símbolos.';
+      return;
+    }
+    $('#loginError').textContent = '';
+    setKey(k);
+    start(k);
+  });
+
+  /* Cerrar tocando el fondo oscuro o con Escape */
+  $('#tableModal').addEventListener('click', function(e){ if(e.target === this) closeTable(); });
+  $('#settingsModal').addEventListener('click', function(e){ if(e.target === this) closeSettings(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(!$('#settingsModal').classList.contains('hidden')) closeSettings();
+    else if(!$('#tableModal').classList.contains('hidden')) closeTable();
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
